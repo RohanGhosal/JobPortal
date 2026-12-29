@@ -14,3 +14,6 @@
 *.sql
 .DS_Store
 Thumbs.db
+# These files contain only a public local HTTP URL, never credentials.
+!frontend/.env.development
+!frontend/.env.test

@@ -21,32 +21,34 @@ React 18 + Axios --> Spring Boot REST controller --> Service --> Spring Data JPA
 
 ## Run locally
 
-Prerequisites: Java 17+, Node.js and npm, PostgreSQL. Create a PostgreSQL database named SpringProject1, or provide your own database URL.
+Prerequisites: Java 21 recommended (Java 17 target), Node.js/npm, PostgreSQL. Create a local database or select an existing development database. No credentials are stored in source code.
 
 ### Backend (PowerShell)
 
     cd backend
-    $env:DB_URL = "jdbc:postgresql://localhost:5432/SpringProject1"
-    $env:DB_USERNAME = "postgres"
-    $env:DB_PASSWORD = "<your-local-password>"
+    # Open a new terminal after setting Windows user environment variables.
+    $env:DB_URL = [Environment]::GetEnvironmentVariable("DB_URL", "User")
+    $env:DB_USERNAME = [Environment]::GetEnvironmentVariable("DB_USERNAME", "User")
+    $env:DB_PASSWORD = [Environment]::GetEnvironmentVariable("DB_PASSWORD", "User")
     .\mvnw.cmd spring-boot:run
 
-The REST API starts at http://localhost:8080. Hibernate creates/updates the schema. To load the sample data into an empty demo database, call GET /load once; it can replace existing rows with the sample IDs.
+API: http://localhost:8080/jobPosts. Configure the three DB variables before running. Hibernate manages the local schema by default; for an existing legacy varchar(255) description column, execute a reviewed migration to TEXT before accepting longer descriptions. The seed endpoint is disabled by default; set APP_SEED_ENABLED=true only against a new empty local demo database. A nonempty database refuses seed requests with 409.
 
 ### Frontend
-
-In another terminal:
 
     cd frontend
     npm ci
     npm start
 
-Open http://localhost:3000. For tests and production build:
+Development and test environment files contain only the local API URL. For a local production build:
 
-    npm test -- --watchAll=false --runInBand
+    $env:REACT_APP_API_URL = "http://localhost:8080"
     npm run build
+    npm test -- --watchAll=false --runInBand
 
-### REST endpoints
+Open http://localhost:3000. Do not put credentials in REACT_APP_* variables; they are exposed in browser bundles.
+
+## REST endpoints
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -61,7 +63,7 @@ POST and PUT accept a JSON object with postId (integer), postProfile, postDesc, 
 
 ## Deployment
 
-The frontend supports REACT_APP_API_URL. Choose a hosted PostgreSQL database, configure backend environment variables, and allow your frontend origin through CORS. The current local-development CORS setting allows localhost:3000. This demo is not authenticated; before exposing it publicly, protect write operations or use an isolated disposable demo database. Never commit live credentials.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the Neon + Render + Vercel setup, environment variables, Docker build and safety checklist. No public deployment has been performed. The Docker runtime defaults to read-only API mode: set APP_WRITES_ENABLED=false and APP_SEED_ENABLED=false for a public recruiter demo. Local development defaults to CRUD enabled; authentication/authorization and dependency hardening are needed before making public writes available.
 
 ## Attribution
 
